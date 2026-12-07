@@ -14,7 +14,7 @@ fieldset input {min-width:0}
 #targets li {margin-bottom:6px}
 </style>
 <script defer src="../common-calc-files/v1/export.js"></script>
-<script defer src="./calculator.js?v=111b48a"></script>
+<script defer src="./calculator.js?v=7502ecc"></script>
 <script defer src="../common-calc-files/v1/navigation.js"></script>
 </head>
 <body>
@@ -42,7 +42,8 @@ fieldset input {min-width:0}
 </fieldset>
 <fieldset><legend>Height</legend>
 <div><label for="m">Metres</label><input type="number" id="m" min="0" step="any" inputmode="decimal"></div>
-<div class="pair"><div><label for="ft">Feet</label><input type="number" id="ft" min="0" step="any" inputmode="decimal"></div><div><label for="in">Inches</label><input type="number" id="in" min="0" step="any" inputmode="decimal"></div></div>
+<div class="pair"><div><label for="ft">Feet</label><input type="number" id="ft" min="0" step="any" inputmode="decimal"></div><div><label for="in">Inches</label><input type="number" id="in" min="0" max="11" step="1" inputmode="numeric" aria-describedby="in-error"></div></div>
+<p id="in-error" class="hint" role="alert" hidden>Enter a whole number from 0 to 11 inches.</p>
 </fieldset>
 <div class="actions"><button type="submit">Calculate</button><button type="reset">Clear</button></div>
 <p id="error" role="alert" hidden>Enter a positive weight or height.</p>
@@ -73,7 +74,7 @@ fieldset input {min-width:0}
 <footer>
 <p>BMI is a screening measure. These adult categories do not apply to people under 18 or during pregnancy or lactation. <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/healthy-weights/canadian-guidelines-body-weight-classification-adults/quick-reference-tool-professionals.html" target="_blank" rel="noreferrer">See source</a></p>
 <p>Calculations run on this device. The page does not save or transmit your entries. Use at your own risk. This is not a substitute for medical advice or expertise.</p>
-<p class="last-updated">Last updated <time datetime="2026-12-07T05:09:18.550Z">Dec 6, 2026, 22:09 MST</time></p>
+<p class="last-updated">Last updated <time datetime="2026-12-07T05:15:27.955Z">Dec 6, 2026, 22:15 MST</time></p>
 </footer>
 </main>
 </div>
