@@ -24,8 +24,8 @@ function displayNumber(number, digits) {
   return String(Number(number.toFixed(digits)));
 }
 
-function splitUnits(value, parts) {
-  const rounded = Math.round(value * 100) / 100;
+function splitUnits(value, parts, precision = 100) {
+  const rounded = Math.round(value * precision) / precision;
   const whole = Math.floor(rounded / parts);
   return [whole, Number((rounded - whole * parts).toFixed(2))];
 }
@@ -33,7 +33,7 @@ function splitUnits(value, parts) {
 function readPair(first, second, multiplier) {
   const a = byId(first);
   const b = byId(second);
-  if (a.validity.badInput || b.validity.badInput || (!a.value && !b.value)) return NaN;
+  if (!a.validity.valid || !b.validity.valid || (!a.value && !b.value)) return NaN;
   const whole = a.value ? a.valueAsNumber : 0;
   const part = b.value ? b.valueAsNumber : 0;
   return whole >= 0 && part >= 0 ? whole * multiplier + part : NaN;
@@ -49,7 +49,7 @@ function syncMeasurement(id) {
   const valid = Number.isFinite(value) && value > 0;
   measurements[measurement] = valid ? value : NaN;
   if (metric) {
-    const split = valid ? splitUnits(value / scale * (weight ? 16 : 1), parts) : ["",""];
+    const split = valid ? splitUnits(value / scale * (weight ? 16 : 1), parts, weight ? 1 : 100) : ["",""];
     byId(major).value = split[0];
     byId(minor).value = split[1];
   } else {
@@ -69,21 +69,33 @@ function weightChange(bmi, kg, metres, low, high) {
 
 function render() {
   const {weight: kg, height: metres} = measurements;
+  const hasWeight = Number.isFinite(kg);
+  const hasHeight = Number.isFinite(metres);
+  const hasMeasurement = hasWeight || hasHeight;
   const bmi = kg / metres ** 2;
-  const valid = Number.isFinite(bmi) && bmi > 0;
-  byId("results").hidden = !valid;
-  byId("empty").hidden = valid;
-  for (const id of Object.keys(actions)) byId(id).disabled = !valid;
+  const hasBmi = Number.isFinite(bmi) && bmi > 0;
+  byId("results").hidden = !hasMeasurement;
+  byId("empty").hidden = hasMeasurement;
+  byId("weight-result").hidden = !hasWeight;
+  byId("height-result").hidden = !hasHeight;
+  for (const id of ["bmi-summary","category","bmi-targets"]) byId(id).hidden = !hasBmi;
+  for (const id of Object.keys(actions)) byId(id).disabled = !hasMeasurement;
   byId("copy-status").textContent = "";
   report = null;
-  if (!valid) return false;
+
+  if (hasWeight) {
+    const [lb, oz] = splitUnits(kg / kgPerPound * 16, 16, 1);
+    byId("weight-result").textContent = "Weight · " + displayNumber(kg, 4) + " kg (" + lb + " lb " + oz + " oz)";
+  }
+  if (hasHeight) {
+    const [ft, inches] = splitUnits(metres / metresPerInch, 12);
+    byId("height-result").textContent = "Height · " + displayNumber(metres, 4) + " m (" + ft + " ft " + inches + " in)";
+  }
+  if (!hasBmi) return hasMeasurement;
+
   const category = bands.find(([, , low, high]) => bmi >= low && bmi < high);
-  const [lb, oz] = splitUnits(kg / kgPerPound * 16, 16);
-  const [ft, inches] = splitUnits(metres / metresPerInch, 12);
   byId("bmi").textContent = bmi.toFixed(2) + " kg/m²";
   byId("category").textContent = "Category · " + category[0];
-  byId("weight-result").textContent = "Weight · " + displayNumber(kg, 4) + " kg (" + lb + " lb " + oz + " oz)";
-  byId("height-result").textContent = "Height · " + displayNumber(metres, 4) + " m (" + ft + " ft " + inches + " in)";
   report = bands.map(([label, range, low, high]) =>
     label + " (" + range + ") · " + weightChange(bmi, kg, metres, low, high));
   byId("targets").replaceChildren(...report.map(text => {
@@ -95,12 +107,14 @@ function render() {
 }
 
 function exportResult(mode) {
-  if (!report) return;
+  if (byId("results").hidden) return;
   const line = (text, size=11, bold=false, bullet=false) =>
     ({text, size, color: bold ? "#075e59" : "#16303a", after: 4, bold, bullet});
-  const rows = [line("Body mass index · " + byId("bmi").textContent, 16, true),
-    ...["category","weight-result","height-result"].map(id => line(byId(id).textContent))];
-  if (mode !== "short") {
+  const rows = report ? [line("Body mass index · " + byId("bmi").textContent, 16, true)] : [];
+  for (const id of ["category","weight-result","height-result"]) {
+    if (!byId(id).hidden) rows.push(line(byId(id).textContent));
+  }
+  if (report && mode !== "short") {
     rows.push(line("Weight change by BMI category", 12, true), ...report.map(text => line(text,11,false,true)));
   }
   if (mode === "word") {
@@ -139,6 +153,7 @@ function exportResult(mode) {
 form.addEventListener("input", event => {
   if (!Object.hasOwn(units, event.target.id)) return;
   syncMeasurement(event.target.id);
+  byId("oz-error").hidden = byId("oz").validity.valid;
   byId("error").hidden = true;
   render();
 });
@@ -149,6 +164,7 @@ form.addEventListener("submit", event => {
 form.addEventListener("reset", () => {
   measurements.weight = NaN;
   measurements.height = NaN;
+  byId("oz-error").hidden = true;
   byId("error").hidden = true;
   render();
 });
