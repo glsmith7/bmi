@@ -24,10 +24,9 @@ function displayNumber(number, digits) {
   return String(Number(number.toFixed(digits)));
 }
 
-function splitUnits(value, parts, precision = 100) {
-  const rounded = Math.round(value * precision) / precision;
-  const whole = Math.floor(rounded / parts);
-  return [whole, Number((rounded - whole * parts).toFixed(2))];
+function splitUnits(value, parts) {
+  const rounded = Math.round(value);
+  return [Math.floor(rounded / parts), rounded % parts];
 }
 
 function readPair(first, second, multiplier) {
@@ -49,7 +48,7 @@ function syncMeasurement(id) {
   const valid = Number.isFinite(value) && value > 0;
   measurements[measurement] = valid ? value : NaN;
   if (metric) {
-    const split = valid ? splitUnits(value / scale * (weight ? 16 : 1), parts, weight ? 1 : 100) : ["",""];
+    const split = valid ? splitUnits(value / scale * (weight ? 16 : 1), parts) : ["",""];
     byId(major).value = split[0];
     byId(minor).value = split[1];
   } else {
@@ -84,7 +83,7 @@ function render() {
   report = null;
 
   if (hasWeight) {
-    const [lb, oz] = splitUnits(kg / kgPerPound * 16, 16, 1);
+    const [lb, oz] = splitUnits(kg / kgPerPound * 16, 16);
     byId("weight-result").textContent = "Weight · " + displayNumber(kg, 4) + " kg (" + lb + " lb " + oz + " oz)";
   }
   if (hasHeight) {
@@ -154,6 +153,8 @@ form.addEventListener("input", event => {
   if (!Object.hasOwn(units, event.target.id)) return;
   syncMeasurement(event.target.id);
   byId("oz-error").hidden = byId("oz").validity.valid;
+  const inchesError = byId("in-error");
+  if (inchesError) inchesError.hidden = byId("in").validity.valid;
   byId("error").hidden = true;
   render();
 });
@@ -165,6 +166,8 @@ form.addEventListener("reset", () => {
   measurements.weight = NaN;
   measurements.height = NaN;
   byId("oz-error").hidden = true;
+  const inchesError = byId("in-error");
+  if (inchesError) inchesError.hidden = true;
   byId("error").hidden = true;
   render();
 });
