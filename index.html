@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Pregnancy dating calculator</title>
+<link rel="stylesheet" href="../common-calc-files/v1/shared.css">
+<link rel="stylesheet" href="./calculator.css">
+</head>
+<body>
+<main>
+<header><h1>Pregnancy dating calculator</h1><p>Estimated due date and gestational age</p></header>
+<noscript><p>Enable JavaScript in your browser to calculate dates locally.</p></noscript>
+<div class="layout">
+<form class="card" id="form" autocomplete="off">
+<h2>Dating inputs</h2>
+<label for="method">Calculate from</label>
+<select id="method">
+<option value="lmp">Last menstrual period (LMP)</option>
+<option value="scan">Known gestational age on another date</option>
+<option value="conception">Estimated date of conception</option>
+<option value="edd">Established estimated due date (EDD)</option>
+</select>
+<label id="anchor-label" for="anchor">First day of the last menstrual period</label>
+<div class="date-field" id="anchor-field">
+<input type="text" id="anchor" aria-describedby="anchor-preview" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required>
+<button type="button" aria-label="Open calendar">&#128197;</button>
+<button type="button" class="today">Today</button>
+<input class="calendar" type="date" min="1900-01-01" max="9999-12-31" tabindex="-1" aria-label="Calendar date">
+</div>
+<p class="hint date-preview" id="anchor-preview" hidden></p>
+<p id="method-hint" class="hint"></p>
+<fieldset id="cycle">
+<label for="cycle-days">Typical cycle length (days)</label>
+<input type="number" id="cycle-days" min="1" max="365" step="1" value="28" required>
+</fieldset>
+<fieldset id="scan" hidden disabled>
+<legend>Known gestational age on that date</legend>
+<div class="pair">
+<div><label for="weeks">Weeks</label><input type="number" id="weeks" min="0" max="45" step="1" required></div>
+<div><label for="days">Days</label><select id="days" required><option value="">Select days</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
+</div>
+</fieldset>
+<label id="reference-label" for="reference">Calculate gestational age on</label>
+<div class="date-field" id="reference-field">
+<input type="text" id="reference" aria-describedby="reference-preview" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10" required>
+<button type="button" aria-label="Open calendar">&#128197;</button>
+<button type="button" class="today">Today</button>
+<input class="calendar" type="date" min="1900-01-01" max="9999-12-31" tabindex="-1" aria-label="Calendar date">
+</div>
+<p class="hint date-preview" id="reference-preview" hidden></p>
+<div class="actions"><button type="submit">Calculate</button><button type="reset">Clear</button></div>
+<label id="reported-lmp-label" for="reported-lmp">Estimated date of last period</label>
+<p class="hint">Optional. Enter the first day of the last period as reported by the patient. This comparison uses a 28-day cycle unless you enter a cycle length in the LMP method.</p>
+<div class="date-field" id="reported-lmp-field">
+<input type="text" id="reported-lmp" aria-describedby="reported-lmp-preview" inputmode="numeric" placeholder="DD/MM/YYYY" maxlength="10">
+<button type="button" aria-label="Open calendar">&#128197;</button>
+<button type="button" class="today">Today</button>
+<input class="calendar" type="date" min="1900-01-01" max="9999-12-31" tabindex="-1" aria-label="Calendar date">
+</div>
+<p class="hint date-preview" id="reported-lmp-preview" hidden></p>
+<p role="alert" id="error" hidden></p>
+</form>
+<section class="card" aria-labelledby="result-title">
+<div class="results-heading">
+<h2 id="result-title">Results</h2>
+<button type="button" id="copy-all" disabled>Copy all</button>
+<button type="button" id="copy-text" disabled>Text only</button>
+<button type="button" id="copy-short" disabled>Short</button><button type="button" id="download-word" disabled>Download Word</button>
+</div>
+<p id="copy-status" class="hint" role="status"></p>
+<div id="live" aria-live="polite">
+<p id="empty" class="hint">Enter the dating information to calculate.</p>
+<p id="copy-hint" class="hint" hidden>Click in the results, then press Ctrl+A and Ctrl+C to copy.</p>
+<div id="results" tabindex="0" role="region" aria-label="Copyable calculation results" aria-describedby="copy-hint" hidden>
+<dl>
+<dt id="edd-label">Estimated due date (40+0)</dt><dd id="edd"></dd>
+</dl>
+<p id="comparison" hidden></p>
+<dl>
+<dt id="ga-label"></dt><dd id="ga"></dd>
+</dl>
+<p class="hint" id="basis"></p>
+<p><strong id="milestone-label">Gestational age dates</strong></p>
+<ul id="milestones"></ul>
+</div>
+</div>
+</section>
+</div>
+<footer>
+<p>Dates are calculated on this device. The page does not save or transmit your entries. Use at your own risk. This is not a substitute for medical advice or expertise.</p>
+<p>The signed difference is the patient-reported LMP-based EDD minus the primary EDD. The third trimester ends at delivery. Its projected end here is the EDD.
+LMP formula is first day of LMP + 280 days + (cycle length − 28 days). Use the established obstetric EDD for care planning. Confirm uncertain LMP or discordant dating using the clinical record and local protocol.</p>
+<p>Dating references · <a href="https://pubmed.ncbi.nlm.nih.gov/31548039/" target="_blank" rel="noreferrer">SOGC Guideline No. 388</a> · <a href="https://doi.org/10.1097/AOG.0000000000002046" target="_blank" rel="noreferrer">ACOG Committee Opinion No. 700</a> · <a href="https://www.merckmanuals.com/en-ca/professional/gynecology-and-obstetrics/approach-to-the-pregnant-woman-and-prenatal-care/evaluation-of-the-obstetric-patient" target="_blank" rel="noreferrer">Merck Manual</a></p>
+</footer>
+</main>
+<script defer src="../common-calc-files/v1/export.js"></script>
+<script defer src="./calculator.js"></script>
+</body>
+</html>
