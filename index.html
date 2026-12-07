@@ -37,14 +37,15 @@ fieldset input {min-width:0}
 <p class="hint">Enter weight and height in either unit system. The most recently edited unit sets the measurement and updates its equivalent.</p>
 <fieldset><legend>Weight</legend>
 <div><label for="kg">Kilograms</label><input type="number" id="kg" min="0" step="any" inputmode="decimal"></div>
-<div class="pair"><div><label for="lb">Pounds</label><input type="number" id="lb" min="0" step="any" inputmode="decimal"></div><div><label for="oz">Ounces</label><input type="number" id="oz" min="0" step="any" inputmode="decimal"></div></div>
+<div class="pair"><div><label for="lb">Pounds</label><input type="number" id="lb" min="0" step="any" inputmode="decimal"></div><div><label for="oz">Ounces</label><input type="number" id="oz" min="0" max="15" step="1" inputmode="numeric" aria-describedby="oz-error"></div></div>
+<p id="oz-error" class="hint" role="alert" hidden>Enter a whole number from 0 to 15 ounces.</p>
 </fieldset>
 <fieldset><legend>Height</legend>
 <div><label for="m">Metres</label><input type="number" id="m" min="0" step="any" inputmode="decimal"></div>
 <div class="pair"><div><label for="ft">Feet</label><input type="number" id="ft" min="0" step="any" inputmode="decimal"></div><div><label for="in">Inches</label><input type="number" id="in" min="0" step="any" inputmode="decimal"></div></div>
 </fieldset>
 <div class="actions"><button type="submit">Calculate</button><button type="reset">Clear</button></div>
-<p id="error" role="alert" hidden>Enter a positive weight and height.</p>
+<p id="error" role="alert" hidden>Enter a positive weight or height.</p>
 </form>
 <section class="card" aria-labelledby="results-title">
 <div class="results-heading">
@@ -55,22 +56,24 @@ fieldset input {min-width:0}
 <button type="button" id="download-word" disabled>Download Word</button>
 </div>
 <p id="copy-status" role="status" class="hint"></p>
-<p id="empty" class="hint">Enter weight and height to calculate BMI.</p>
+<p id="empty" class="hint">Enter weight or height to see a conversion.</p>
 <div id="results" tabindex="0" aria-live="polite" hidden>
-<dl><dt>Body mass index</dt><dd id="bmi"></dd></dl>
-<p id="category"></p>
+<dl id="bmi-summary" hidden><dt>Body mass index</dt><dd id="bmi"></dd></dl>
+<p id="category" hidden></p>
 <p id="weight-result"></p>
 <p id="height-result"></p>
+<div id="bmi-targets" hidden>
 <h3>Weight change by BMI category</h3>
 <ul id="targets"></ul>
 <p class="hint">Approximate differences at the entered height. For a category with an exclusive upper cutoff, the target is 0.1 BMI units below that cutoff.</p>
+</div>
 </div>
 </section>
 </div>
 <footer>
 <p>BMI is a screening measure. These adult categories do not apply to people under 18 or during pregnancy or lactation. <a href="https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/healthy-weights/canadian-guidelines-body-weight-classification-adults/quick-reference-tool-professionals.html" target="_blank" rel="noreferrer">See source</a></p>
 <p>Calculations run on this device. The page does not save or transmit your entries. Use at your own risk. This is not a substitute for medical advice or expertise.</p>
-<p class="last-updated">Last updated <time datetime="2026-12-07T05:02:05.190Z">Dec 6, 2026, 22:02 MST</time></p>
+<p class="last-updated">Last updated <time datetime="2026-12-07T05:09:18.550Z">Dec 6, 2026, 22:09 MST</time></p>
 </footer>
 </main>
 </div>
